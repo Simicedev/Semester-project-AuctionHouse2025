@@ -1,5 +1,6 @@
 import { escapeHtml, formatCredits, formatTimeLeft, highestBid, isEnded, safeUrl, timeAgo } from "../ui/format";
 import { startCountdowns } from "../ui/countdown";
+import { openListingPreview } from "../ui/listingPreviewDialog";
 import { createHTML } from "../services/utils";
 import { deleteListing } from "../services/listingsAPI";
 import { isAuthenticated, getUserName } from "../storage/authentication";
@@ -178,14 +179,14 @@ export async function renderMyProfile() {
                       const thumb = safeUrl(b.listing?.media?.[0]?.url);
                       return `
                         <li>
-                          <a href="${listingId ? `/listings/${encodeURIComponent(listingId)}` : "/listings"}" data-link class="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-[var(--ha-panel)]">
+                          <button type="button" ${listingId ? `data-preview-id="${escapeHtml(listingId)}"` : "disabled"} data-preview-kind="bid" data-amount="${b.amount}" data-created="${escapeHtml(b.created)}" aria-haspopup="dialog" class="flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-[var(--ha-panel)] focus-visible:bg-[var(--ha-panel)] focus-visible:outline-none">
                             <span class="h-11 w-11 shrink-0 overflow-hidden bg-[var(--ha-panel)]">${thumb ? `<img src="${thumb}" alt="" class="h-full w-full object-cover" data-fallback>` : ""}</span>
                             <span class="min-w-0 flex-1">
                               <span class="line-clamp-1 text-sm font-medium text-[var(--ha-ink)]">${listingTitle}</span>
                               <span class="text-xs text-[var(--ha-muted)]">${timeAgo(b.created)}${leading ? ` · <span class="text-[var(--ha-live)]">Leading</span>` : ""}</span>
                             </span>
                             <span class="shrink-0 text-sm font-semibold tabular-nums">${formatCredits(b.amount)}</span>
-                          </a>
+                          </button>
                         </li>`;
                     }).join("")}
                   </ul>`}
@@ -200,11 +201,11 @@ export async function renderMyProfile() {
                       const thumb = safeUrl(w.media?.[0]?.url);
                       return `
                         <li>
-                          <a href="/listings/${encodeURIComponent(w.id)}" data-link class="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-[var(--ha-panel)]">
+                          <button type="button" data-preview-id="${escapeHtml(w.id)}" data-preview-kind="win" aria-haspopup="dialog" class="flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-[var(--ha-panel)] focus-visible:bg-[var(--ha-panel)] focus-visible:outline-none">
                             <span class="h-11 w-11 shrink-0 overflow-hidden bg-[var(--ha-panel)]">${thumb ? `<img src="${thumb}" alt="" class="h-full w-full object-cover" data-fallback>` : ""}</span>
                             <span class="line-clamp-1 flex-1 text-sm text-[var(--ha-ink)]">${escapeHtml(w.title)}</span>
-                            <span class="text-sm text-[var(--ha-muted)]" aria-hidden="true">→</span>
-                          </a>
+                            <span class="text-xs tracking-wide text-[var(--ha-muted)]">Preview</span>
+                          </button>
                         </li>`;
                     }).join("")}
                   </ul>`}
@@ -217,6 +218,18 @@ export async function renderMyProfile() {
     if (!el) return;
     outlet.replaceChildren(el);
     startCountdowns();
+
+    // Recent bids and wins open a lot preview window instead of navigating away.
+    outlet.querySelectorAll<HTMLButtonElement>("[data-preview-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.previewId!;
+        if (btn.dataset.previewKind === "bid") {
+          openListingPreview(id, { kind: "bid", amount: Number(btn.dataset.amount), created: btn.dataset.created ?? "" });
+        } else {
+          openListingPreview(id, { kind: "win" });
+        }
+      });
+    });
 
     // Delete: first click turns the button into "Confirm delete", a second click within 4 s deletes.
     const msg = outlet.querySelector("#profile-msg") as HTMLElement;
