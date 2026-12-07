@@ -40,7 +40,7 @@ function ownListingCard(l: Listing, index: number): string {
         <span class="ha-countdown" data-ends-at="${escapeHtml(l.endsAt)}">${formatTimeLeft(l.endsAt)}</span>
       </p>
       <div class="mt-auto flex flex-wrap gap-2 pt-5">
-        <a href="/listings/${id}" data-link class="${smallBtn} ha-btn-solid">View</a>
+        <button type="button" data-preview-id="${escapeHtml(l.id)}" data-preview-kind="own" aria-haspopup="dialog" class="${smallBtn} ha-btn-solid">View</button>
         <a href="/listings/${id}/edit" data-link class="${smallBtn} ha-btn-outline">Edit</a>
         <button type="button" data-delete-id="${escapeHtml(l.id)}" class="${smallBtn} ml-auto border-transparent text-[var(--ha-urgent)] hover:border-[var(--ha-urgent)]">Delete</button>
       </div>
@@ -225,6 +225,8 @@ export async function renderMyProfile() {
         const id = btn.dataset.previewId!;
         if (btn.dataset.previewKind === "bid") {
           openListingPreview(id, { kind: "bid", amount: Number(btn.dataset.amount), created: btn.dataset.created ?? "" });
+        } else if (btn.dataset.previewKind === "own") {
+          openListingPreview(id, { kind: "own" });
         } else {
           openListingPreview(id, { kind: "win" });
         }

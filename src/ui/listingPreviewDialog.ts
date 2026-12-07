@@ -6,9 +6,12 @@ import { escapeHtml, formatCredits, formatEndDate, formatTimeLeft, highestBid, i
 /** Extra context shown in the preview, depending on where it was opened from. */
 export type PreviewContext =
   | { kind: "bid"; amount: number; created: string }
-  | { kind: "win" };
+  | { kind: "win" }
+  | { kind: "own" };
 
-const cache = new Map<string, Listing>();
+/** Recently opened listings, reused for a minute so reopening is instant but data stays fresh. */
+const CACHE_MS = 60_000;
+const cache = new Map<string, { data: Listing; at: number }>();
 let dialog: HTMLDialogElement | null = null;
 
 function ensureDialog(): HTMLDialogElement {
@@ -50,6 +53,13 @@ function meta(label: string, value: string): string {
 }
 
 function contextBanner(listing: Listing, ctx: PreviewContext): string {
+  if (ctx.kind === "own") {
+    const count = listing._count?.bids ?? listing.bids?.length ?? 0;
+    const state = isEnded(listing.endsAt)
+      ? `<span class="text-[var(--ha-muted)]">Ended</span>`
+      : `<span class="text-[var(--ha-live)]">Active</span>`;
+    return `<p class="border-b border-[var(--ha-line)] bg-[var(--ha-panel)] px-5 py-3 text-sm sm:px-7">Your listing · ${state} · ${count} ${count === 1 ? "bid" : "bids"}${count ? `, top bid <strong class="font-semibold">${formatCredits(highestBid(listing))}</strong>` : ""}</p>`;
+  }
   if (ctx.kind === "win") {
     const price = highestBid(listing);
     return `<p class="border-b border-[var(--ha-line)] bg-[var(--ha-panel)] px-5 py-3 text-sm sm:px-7"><span class="text-[var(--ha-accent)]">★</span> You won this lot${price > 0 ? ` for <strong class="font-semibold">${formatCredits(price)}</strong>` : ""}.</p>`;
@@ -98,6 +108,7 @@ function renderListing(listing: Listing, ctx: PreviewContext): string {
         <p class="mt-4 text-sm leading-relaxed text-[#45423c]">${listing.description ? escapeHtml(listing.description) : "No description provided."}</p>
         <div class="mt-auto flex flex-wrap gap-3 pt-6">
           <a href="${href}" data-link class="ha-btn ha-btn-solid">Open full listing</a>
+          ${ctx.kind === "own" ? `<a href="${href}/edit" data-link class="ha-btn ha-btn-outline">Edit listing</a>` : ""}
           <button type="button" data-close class="ha-btn ha-btn-outline">Close</button>
         </div>
       </div>
@@ -141,7 +152,8 @@ function wireThumbs(d: HTMLDialogElement) {
 /** Open the lot preview dialog for a listing (fetched with seller and bids). */
 export async function openListingPreview(id: string, ctx: PreviewContext): Promise<void> {
   const d = ensureDialog();
-  const cached = cache.get(id);
+  const hit = cache.get(id);
+  const cached = hit && Date.now() - hit.at < CACHE_MS ? hit.data : undefined;
   d.innerHTML = cached
     ? renderListing(cached, ctx)
     : frame(`
@@ -158,7 +170,7 @@ export async function openListingPreview(id: string, ctx: PreviewContext): Promi
 
   try {
     const env = await fetchSingleListing(id, { _seller: true, _bids: true });
-    cache.set(id, env.data);
+    cache.set(id, { data: env.data, at: Date.now() });
     if (!d.open) return; // closed while loading
     d.innerHTML = renderListing(env.data, ctx);
     wireThumbs(d);
