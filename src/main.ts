@@ -8,6 +8,7 @@ import { fetchListings } from "./services/listingsAPI";
 import { startCountdowns } from "./ui/countdown";
 import { escapeHtml, formatCredits, formatTimeLeft, highestBid, safeUrl } from "./ui/format";
 import { renderListingCard, renderListingCardSkeletons } from "./ui/listingCard";
+import { logoLockup } from "./ui/logo";
 
 // Replace any broken image marked with data-fallback by a neutral placeholder.
 document.addEventListener(
@@ -64,7 +65,7 @@ export function ensureFooter(): HTMLElement {
     footer.innerHTML = `
       <div class="mx-auto grid max-w-7xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div class="lg:col-span-2">
-          <p class="ha-display text-3xl text-white">HammerAuctions</p>
+          <a href="/" class="group inline-block" aria-label="HammerAuctions home">${logoLockup({ tone: "dark", size: "lg" })}</a>
           <p class="mt-3 max-w-sm text-sm leading-relaxed">Worlds largest auction house since 1950. Discover unique items, bid live and win your next treasure.</p>
         </div>
         <div class="text-sm">
@@ -136,7 +137,7 @@ function renderNav() {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" class="size-6 in-aria-expanded:hidden"><path d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" class="size-6 not-in-aria-expanded:hidden"><path d="M6 18 18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" /></svg>
         </button>
-        <a href="/" class="ha-display text-2xl tracking-tight text-[var(--ha-ink)]">Hammer<span class="italic">Auctions</span></a>
+        <a href="/" class="group" aria-label="HammerAuctions home">${logoLockup()}</a>
       </div>
 
       <div class="hidden items-center gap-8 sm:flex">${links}</div>

@@ -75,8 +75,8 @@ export async function renderEditProfile() {
           <div id="profile-msg" class="text-sm"></div>
 
           <div class="flex gap-3">
-            <button type="submit" class="rounded-none bg-[var(--ha-ink)] text-white px-5 py-2 font-semibold hover:bg-[#2b2b2b]">Save Changes</button>
-            <a href="/my-profile" data-link class="rounded-none border border-gray-300 text-gray-700 px-5 py-2 font-semibold hover:bg-gray-100">Cancel</a>
+            <button type="submit" class="ha-btn ha-btn-solid">Save changes</button>
+            <a href="/my-profile" data-link class="ha-btn ha-btn-outline">Cancel</a>
           </div>
         </form>
       </section>
