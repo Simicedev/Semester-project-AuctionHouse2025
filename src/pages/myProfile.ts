@@ -175,10 +175,12 @@ export async function renderMyProfile() {
                       const listingId = b.listing?.id;
                       const listingTitle = escapeHtml(b.listing?.title || "Listing");
                       const leading = !!b.listing?.bids?.length && highestBid(b.listing) <= b.amount;
+                      const thumb = safeUrl(b.listing?.media?.[0]?.url);
                       return `
                         <li>
-                          <a href="${listingId ? `/listings/${encodeURIComponent(listingId)}` : "/listings"}" data-link class="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-[var(--ha-panel)]">
-                            <span class="min-w-0">
+                          <a href="${listingId ? `/listings/${encodeURIComponent(listingId)}` : "/listings"}" data-link class="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-[var(--ha-panel)]">
+                            <span class="h-11 w-11 shrink-0 overflow-hidden bg-[var(--ha-panel)]">${thumb ? `<img src="${thumb}" alt="" class="h-full w-full object-cover" data-fallback>` : ""}</span>
+                            <span class="min-w-0 flex-1">
                               <span class="line-clamp-1 text-sm font-medium text-[var(--ha-ink)]">${listingTitle}</span>
                               <span class="text-xs text-[var(--ha-muted)]">${timeAgo(b.created)}${leading ? ` · <span class="text-[var(--ha-live)]">Leading</span>` : ""}</span>
                             </span>
