@@ -1,0 +1,14 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Both values ship in the browser bundle by design (VITE_ variables are public):
+  # the base URL is a public address and Noroff API keys are meant for client use.
+  SECRETS_SCAN_OMIT_KEYS = "VITE_API_BASE_URL,VITE_NOROFF_API_KEY"
+
+# Single-page app: let the client router handle deep links like /listings/123.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
