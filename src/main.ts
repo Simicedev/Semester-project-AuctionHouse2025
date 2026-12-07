@@ -318,7 +318,7 @@ function renderHome() {
       <section class="grid lg:grid-cols-12">
         <div class="flex flex-col justify-center bg-[var(--ha-panel)] px-6 py-16 sm:px-12 lg:col-span-5 lg:py-24 xl:pl-[max(3rem,calc((100vw-80rem)/2+1.5rem))]">
           <p class="ha-eyebrow ha-rise flex items-center gap-2"><span class="ha-live-dot" aria-hidden="true"></span> Live auctions</p>
-          <h1 class="ha-display ha-rise mt-5 text-5xl sm:text-6xl" style="--ha-delay:80ms">HammerAuctions</h1>
+          <h1 class="ha-display ha-rise mt-5 text-5xl sm:text-6xl xl:text-7xl" style="--ha-delay:80ms">Hammer<span class="block italic">Auctions</span></h1>
           <p class="ha-rise mt-5 max-w-md text-lg leading-relaxed text-[#45423c]" style="--ha-delay:160ms">Discover unique items and bid live. Join the excitement and win your next treasure.</p>
           <div class="ha-rise mt-8 flex flex-wrap gap-3" style="--ha-delay:240ms">
             <a href="${primaryCtaHref}" data-link class="ha-btn ha-btn-solid">${primaryCtaLabel}</a>
