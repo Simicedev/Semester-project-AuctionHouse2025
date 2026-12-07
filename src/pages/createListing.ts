@@ -2,155 +2,190 @@ import { createListing } from '../services/listingsAPI';
 import type { CreateListingPayload } from '../services/listingsAPI';
 import { createHTML } from '../services/utils';
 import { isAuthenticated } from '../storage/authentication';
-
+import { formatEndDate, formatTimeLeft } from '../ui/format';
+import {
+  breadcrumb,
+  chipClass,
+  itemAndImageSections,
+  previewAside,
+  toLocalInputValue,
+  wireListingForm,
+} from '../ui/listingForm';
 
 const outletId = "app-content";
+
+/** End-time presets offered as quick chips (in hours). */
+const END_PRESETS = [
+  { label: "1 day", hours: 24 },
+  { label: "3 days", hours: 72 },
+  { label: "7 days", hours: 168 },
+  { label: "14 days", hours: 336 },
+];
+
+const DEFAULT_PREVIEW_HOURS = 72;
 
 export function renderCreateListing() {
     const root = document.getElementById(outletId);
     if (!root) return;
+
     if (!isAuthenticated()) {
         const el = createHTML(`
-      <section class="mx-auto max-w-7xl px-6 py-12">
-        <h1 class="text-2xl font-bold text-black mb-4">Create Listing</h1>
-        <p class="text-gray-700">You need to <a href="/login" data-link class="text-blue-600 underline">log in</a> to create a listing.</p>
+      <section class="mx-auto max-w-7xl px-6 py-20">
+        <div class="ha-rise mx-auto max-w-xl border border-[var(--ha-line)] bg-white p-10 text-center">
+          <p class="ha-eyebrow">Sell with HammerAuctions</p>
+          <h1 class="ha-display mt-3 text-4xl text-[var(--ha-ink)]">Create a listing</h1>
+          <p class="mt-4 text-[var(--ha-muted)]">You need an account to put items up for auction.</p>
+          <div class="mt-8 flex justify-center gap-3">
+            <a href="/login" data-link class="ha-btn ha-btn-solid">Log in</a>
+            <a href="/register" data-link class="ha-btn ha-btn-outline">Register</a>
+          </div>
+        </div>
       </section>
     `);
         if (el) root.replaceChildren(el);
         return;
     }
+
     const el = createHTML(`
-      <section class="mx-auto max-w-4xl px-6 py-12">
-        <h1 class="text-3xl font-bold text-black mb-6">Create Listing</h1>
-        <form id="create-listing-form" class="space-y-6">
-          <div>
-            <label for="title" class="block text-sm font-medium text-gray-700 mb-1">Title</label>
-            <input id="title" name="title" type="text" required
-                   class="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600" />
-          </div>
+      <section class="mx-auto max-w-7xl px-6 py-10 lg:py-14">
+        ${breadcrumb([{ label: "Home", href: "/" }, { label: "All listings", href: "/listings" }, { label: "Create listing" }])}
 
-          <div>
-            <label for="description" class="block text-sm font-medium text-gray-700 mb-1">Description</label>
-            <textarea id="description" name="description" rows="5"
-                      class="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"></textarea>
-          </div>
+        <header class="ha-rise mt-8 max-w-2xl">
+          <p class="ha-eyebrow">Sell with HammerAuctions</p>
+          <h1 class="ha-display mt-3 text-5xl text-[var(--ha-ink)] sm:text-6xl">Create a listing</h1>
+          <p class="mt-4 text-lg text-[var(--ha-muted)]">Describe your item, add a few photos and choose when bidding closes. The preview updates as you type.</p>
+        </header>
 
-          <div>
-            <label for="tags" class="block text-sm font-medium text-gray-700 mb-1">Tags (comma-separated)</label>
-            <input id="tags" name="tags" type="text" placeholder="art, vintage, electronics"
-                   class="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600" />
-          </div>
+        <div class="mt-12 grid gap-12 lg:grid-cols-12">
+          <form id="create-listing-form" class="lg:col-span-7" novalidate>
+            ${itemAndImageSections()}
 
-          <div class="space-y-3">
-            <span class="block text-sm font-medium text-gray-700">Media URLs</span>
-            <div class="grid gap-3 sm:grid-cols-2">
-              <div>
-                <label for="mediaUrl1" class="block text-xs text-gray-600 mb-1">Image URL 1</label>
-                <input id="mediaUrl1" type="url" placeholder="https://..."
-                       class="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600" />
+            <fieldset class="ha-rise mt-12 border-t border-[var(--ha-line)] pt-8" style="--ha-delay:200ms">
+              <legend class="sr-only">Auction end</legend>
+              <div class="mb-6 flex items-baseline gap-4">
+                <span class="ha-display text-2xl text-[var(--ha-accent)] tabular-nums">03</span>
+                <div>
+                  <h2 class="ha-display text-2xl text-[var(--ha-ink)]">Auction end</h2>
+                  <p class="mt-1 text-sm text-[var(--ha-muted)]">Pick how long bidding stays open.</p>
+                </div>
               </div>
-              <div>
-                <label for="mediaAlt1" class="block text-xs text-gray-600 mb-1">Alt 1</label>
-                <input id="mediaAlt1" type="text" placeholder="Main image description"
-                       class="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600" />
+              <div class="flex flex-wrap gap-2" role="group" aria-label="Quick durations">
+                ${END_PRESETS.map((p) => `<button type="button" class="${chipClass}" data-preset-hours="${p.hours}" aria-pressed="false">${p.label}</button>`).join("")}
               </div>
-              <div>
-                <label for="mediaUrl2" class="block text-xs text-gray-600 mb-1">Image URL 2</label>
-                <input id="mediaUrl2" type="url" placeholder="https://..."
-                       class="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600" />
-              </div>
-              <div>
-                <label for="mediaAlt2" class="block text-xs text-gray-600 mb-1">Alt 2</label>
-                <input id="mediaAlt2" type="text" placeholder="Second image description"
-                       class="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600" />
+              <label for="endsAt" class="mt-5 mb-1.5 block text-sm font-medium text-[var(--ha-ink)]">Ends at <span class="text-[var(--ha-urgent)]" aria-hidden="true">*</span></label>
+              <input id="endsAt" name="endsAt" type="datetime-local" required class="dt-input ha-field cursor-pointer sm:max-w-xs" />
+              <p id="ends-hint" class="mt-1.5 text-xs text-[var(--ha-muted)]">Choose a future date and time.</p>
+            </fieldset>
+
+            <div class="mt-12 border-t border-[var(--ha-line)] pt-8">
+              <p data-form-msg role="status" aria-live="polite" class="min-h-5 text-sm"></p>
+              <div class="mt-4 flex flex-wrap gap-3">
+                <button type="submit" class="ha-btn ha-btn-solid min-w-44">Publish listing</button>
+                <a href="/listings" data-link class="ha-btn ha-btn-outline">Cancel</a>
               </div>
             </div>
-            <p class="text-xs text-gray-500">You can leave media fields empty if you don’t have images yet.</p>
-          </div>
+          </form>
 
-          <div>
-            <label for="endsAt" class="block text-sm font-medium text-gray-700 mb-1">Ends At</label>
-                 <input id="endsAt" name="endsAt" type="datetime-local" required
-                   class="dt-input hover:cursor-pointer w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600" />
-            <p class="text-xs text-gray-500 mt-1">Choose a future date and time.</p>
-          </div>
-
-          <div id="create-msg" class="text-sm"></div>
-
-          <div class="flex gap-3">
-            <button type="submit" class="rounded-md bg-blue-600 text-white px-5 py-2 font-semibold hover:bg-blue-700">Create Listing</button>
-            <a href="/listings" data-link class="rounded-md border border-gray-300 text-gray-700 px-5 py-2 font-semibold hover:bg-gray-100">Cancel</a>
-          </div>
-        </form>
+          ${previewAside(`Showing ${DEFAULT_PREVIEW_HOURS / 24} days until you pick an end time.`)}
+        </div>
       </section>
     `);
     if (!el) return;
     root.replaceChildren(el);
 
-    // refs
-    const form = el.querySelector("#create-listing-form") as HTMLFormElement;
-    const msg = el.querySelector("#create-msg") as HTMLElement;
-    const titleEl = el.querySelector("#title") as HTMLInputElement;
-    const descEl = el.querySelector("#description") as HTMLTextAreaElement;
-    const tagsEl = el.querySelector("#tags") as HTMLInputElement;
     const endsAtEl = el.querySelector("#endsAt") as HTMLInputElement;
-    const mediaUrl1 = el.querySelector("#mediaUrl1") as HTMLInputElement;
-    const mediaAlt1 = el.querySelector("#mediaAlt1") as HTMLInputElement;
-    const mediaUrl2 = el.querySelector("#mediaUrl2") as HTMLInputElement;
-    const mediaAlt2 = el.querySelector("#mediaAlt2") as HTMLInputElement;
+    const endsHint = el.querySelector("#ends-hint") as HTMLElement;
+    const previewEnds = el.querySelector("#preview-ends") as HTMLElement;
+    const presetButtons = Array.from(el.querySelectorAll<HTMLButtonElement>("[data-preset-hours]"));
+    endsAtEl.min = toLocalInputValue(new Date());
+
+    const chosenEnd = (): Date | null => {
+      const date = endsAtEl.value ? new Date(endsAtEl.value) : null;
+      return date && !isNaN(date.getTime()) ? date : null;
+    };
+
+    function updateEndsHint() {
+      const date = chosenEnd();
+      if (!date) {
+        endsHint.textContent = "Choose a future date and time.";
+        endsHint.className = "mt-1.5 text-xs text-[var(--ha-muted)]";
+        previewEnds.textContent = `Showing ${DEFAULT_PREVIEW_HOURS / 24} days until you pick an end time.`;
+        return;
+      }
+      const iso = date.toISOString();
+      const future = date.getTime() > Date.now();
+      endsHint.textContent = future ? `Bidding closes in ${formatTimeLeft(iso)}.` : "That time has already passed.";
+      endsHint.className = `mt-1.5 text-xs ${future ? "text-[var(--ha-muted)]" : "text-[var(--ha-urgent)]"}`;
+      previewEnds.textContent = `Ends ${formatEndDate(iso)}`;
+    }
+
+    const f = wireListingForm(
+      el,
+      () => ({
+        endsAt: (chosenEnd() ?? new Date(Date.now() + DEFAULT_PREVIEW_HOURS * 3600 * 1000)).toISOString(),
+        _count: { bids: 0 },
+        bids: [],
+      }),
+      updateEndsHint,
+    );
+
+    endsAtEl.addEventListener("input", () => presetButtons.forEach((b) => b.setAttribute("aria-pressed", "false")));
+    presetButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const hours = Number(btn.dataset.presetHours);
+        endsAtEl.value = toLocalInputValue(new Date(Date.now() + hours * 3600 * 1000));
+        presetButtons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        f.update();
+      });
+    });
 
     // Submit handler: validate, build payload, create, then navigate
-    form.addEventListener("submit", async (e) => {
+    f.form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      msg.textContent = "";
-      const title = titleEl.value.trim();
+      f.msg.textContent = "";
+      const title = f.titleEl.value.trim();
       if (!title) {
-        msg.textContent = "Title is required.";
-        msg.className = "text-sm text-red-600";
+        f.setMessage("Title is required.");
+        f.titleEl.focus();
+        return;
+      }
+      const mediaError = f.validateMedia();
+      if (mediaError) {
+        f.setMessage(mediaError.message);
+        mediaError.input.focus();
         return;
       }
       if (!endsAtEl.value) {
-        msg.textContent = "Please select an end date/time.";
-        msg.className = "text-sm text-red-600";
+        f.setMessage("Please select an end date/time.");
+        endsAtEl.focus();
         return;
       }
-      const endsAtDate = new Date(endsAtEl.value);
-      if (isNaN(endsAtDate.getTime())) {
-        msg.textContent = "Ends At must be a valid date/time.";
-        msg.className = "text-sm text-red-600";
+      const endsAtDate = chosenEnd();
+      if (!endsAtDate) {
+        f.setMessage("Ends At must be a valid date/time.");
+        endsAtEl.focus();
         return;
       }
-      const now = Date.now();
-      if (endsAtDate.getTime() <= now) {
-        msg.textContent = "Ends At must be in the future.";
-        msg.className = "text-sm text-red-600";
+      if (endsAtDate.getTime() <= Date.now()) {
+        f.setMessage("Ends At must be in the future.");
+        endsAtEl.focus();
         return;
       }
 
-      const tags = tagsEl.value
-        .split(",")
-        .map((t) => t.trim())
-        .filter(Boolean);
-      const media = [
-        mediaUrl1.value.trim()
-          ? { url: mediaUrl1.value.trim(), alt: mediaAlt1.value.trim() }
-          : null,
-        mediaUrl2.value.trim()
-          ? { url: mediaUrl2.value.trim(), alt: mediaAlt2.value.trim() }
-          : null,
-      ].filter(Boolean) as { url: string; alt: string }[];
-
+      const tags = f.parseTags();
+      const media = f.readMedia();
       const payload: CreateListingPayload = {
         title,
-        description: descEl.value.trim() || undefined,
+        description: f.descEl.value.trim() || undefined,
         tags: tags.length ? tags : undefined,
         media: media.length ? media : undefined,
         endsAt: endsAtDate.toISOString(),
       };
 
       try {
-        msg.textContent = "Creating listing…";
-        msg.className = "text-sm text-gray-600";
+        f.submitBtn.disabled = true;
+        f.submitBtn.textContent = "Publishing…";
+        f.setMessage("Creating listing…", "info");
         const envelope = await createListing(payload);
         const created = envelope?.data;
         if (!created?.id) {
@@ -160,10 +195,9 @@ export function renderCreateListing() {
         history.pushState({ path: `/listings/${created.id}` }, "", `/listings/${created.id}`);
         window.dispatchEvent(new PopStateEvent("popstate"));
       } catch (err: any) {
-        msg.textContent = err?.message ?? "Failed to create listing.";
-        msg.className = "text-sm text-red-600";
+        f.setMessage(err?.message ?? "Failed to create listing.");
+        f.submitBtn.disabled = false;
+        f.submitBtn.textContent = "Publish listing";
       }
     });
 }
-
-

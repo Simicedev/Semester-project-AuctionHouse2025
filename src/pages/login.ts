@@ -14,7 +14,7 @@ export function renderLogin() {
         <div class="hidden md:flex h-full flex-col justify-center p-8 text-white">
           <div class="max-w-[80%]">
             <h2 class="text-4xl font-extrabold mb-3">
-              <span class="bg-clip-text text-transparent bg-linear-to-r from-blue-400 to-blue-600">HammerAuctions</span>
+              <span class="bg-clip-text text-transparent bg-linear-to-r from-[#f1ede6] to-[#c9b48f]">HammerAuctions</span>
             </h2>
             <p class="text-white/80 mb-5 text-xl">Bid, win, and collect unique items with live auctions.</p>
             <ul class="space-y-2 text-white/80 text-lg">
@@ -26,18 +26,18 @@ export function renderLogin() {
         </div>
         
         <div class="bg-white h-full p-8">
-          <h1 class="text-2xl font-bold mb-1">Login</h1>
+          <h1 class="ha-display text-4xl mb-1">Login</h1>
           <p class="text-gray-600 mb-4 text-lg">Welcome back — sign in to continue.</p>
           <form id="login-form" class="flex flex-col gap-3 text-black">
             <label class="flex flex-col text-sm font-medium text-gray-700">Email
-              <input class="mt-1 border rounded-xl p-2 text-black bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500" name="email" type="email" required />
+              <input class="mt-1 border rounded-none p-2 text-black bg-gray-100 focus:outline-none focus:ring-2 focus:ring-[var(--ha-ink)]" name="email" type="email" required />
             </label>
             <label class="flex flex-col text-sm font-medium text-gray-700">Password
-              <input class="mt-1 border rounded-xl p-2 text-black bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500" name="password" type="password" required />
+              <input class="mt-1 border rounded-none p-2 text-black bg-gray-100 focus:outline-none focus:ring-2 focus:ring-[var(--ha-ink)]" name="password" type="password" required />
             </label>
-            <button class="mt-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-xl transition" type="submit">Login</button>
+            <button class="mt-2 bg-[var(--ha-ink)] hover:bg-[#2b2b2b] text-white font-semibold py-2 px-4 rounded-none transition" type="submit">Login</button>
             <p id="login-msg" class="mt-2 text-sm text-gray-700"></p>
-            <div class="mt-3 text-sm text-gray-600">New here? <a href="/register" data-link class="text-blue-700 hover:underline">Create an account</a></div>
+            <div class="mt-3 text-sm text-gray-600">New here? <a href="/register" data-link class="text-[var(--ha-accent)] hover:underline">Create an account</a></div>
           </form>
         </div>
       </div>

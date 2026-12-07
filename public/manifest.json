@@ -1,10 +1,10 @@
 {
-  "name": "Auction House 2025",
-  "short_name": "AuctionHouse",
+  "name": "HammerAuctions",
+  "short_name": "HammerAuctions",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "description": "Auction House SPA",
+  "background_color": "#fbfaf7",
+  "description": "Bid, win and sell at HammerAuctions",
   "icons": [
     {
       "src": "icon-192.png",
@@ -15,6 +15,12 @@
       "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
+    },
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
     }
-  ]
+  ],
+  "theme_color": "#232c3d"
 }
