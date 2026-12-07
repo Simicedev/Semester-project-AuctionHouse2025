@@ -95,7 +95,7 @@ function renderListing(listing: Listing, ctx: PreviewContext): string {
         ${media.length > 1 ? `
           <div class="flex gap-2 overflow-x-auto p-3">
             ${media.map((m, i) => `
-              <button type="button" data-thumb="${safeUrl(m.url)}" data-alt="${escapeHtml(m.alt || listing.title)}" aria-pressed="${i === 0}"
+              <button type="button" data-thumb="${safeUrl(m.url)}" data-alt="${escapeHtml(m.alt || listing.title)}" aria-label="Show image ${i + 1}" aria-pressed="${i === 0}"
                 class="h-14 w-20 shrink-0 cursor-pointer overflow-hidden border border-transparent opacity-70 transition hover:opacity-100 aria-pressed:border-[var(--ha-ink)] aria-pressed:opacity-100">
                 <img src="${safeUrl(m.url)}" alt="" class="h-full w-full object-cover" data-fallback>
               </button>`).join("")}
