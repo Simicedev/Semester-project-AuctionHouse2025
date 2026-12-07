@@ -431,8 +431,8 @@ function wireBidForm(root: HTMLElement, id: string, highest: number) {
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const amount = Number.parseInt(input.value, 10);
-    if (Number.isNaN(amount) || amount <= highest) {
+    const amount = Number(input.value);
+    if (!Number.isInteger(amount) || amount <= highest) {
       setMessage(`Enter an amount greater than ${formatCredits(highest)}.`);
       input.focus();
       return;
