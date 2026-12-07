@@ -16,6 +16,11 @@ document.addEventListener(
   (event) => {
     const target = event.target;
     if (target instanceof HTMLImageElement && target.hasAttribute("data-fallback")) {
+      if (target.hasAttribute("data-gallery-main")) {
+        target.alt = "No image";
+        return;
+      }
+
       const placeholder = document.createElement("div");
       placeholder.className = `ha-noimg ${target.className}`;
       placeholder.textContent = "No image";
