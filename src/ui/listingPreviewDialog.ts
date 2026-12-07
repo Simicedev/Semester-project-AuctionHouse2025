@@ -13,6 +13,7 @@ export type PreviewContext =
 const CACHE_MS = 60_000;
 const cache = new Map<string, { data: Listing; at: number }>();
 let dialog: HTMLDialogElement | null = null;
+let requestGeneration = 0;
 
 function ensureDialog(): HTMLDialogElement {
   if (dialog) return dialog;
@@ -151,6 +152,7 @@ function wireThumbs(d: HTMLDialogElement) {
 
 /** Open the lot preview dialog for a listing (fetched with seller and bids). */
 export async function openListingPreview(id: string, ctx: PreviewContext): Promise<void> {
+  const request = ++requestGeneration;
   const d = ensureDialog();
   const hit = cache.get(id);
   const cached = hit && Date.now() - hit.at < CACHE_MS ? hit.data : undefined;
@@ -170,13 +172,13 @@ export async function openListingPreview(id: string, ctx: PreviewContext): Promi
 
   try {
     const env = await fetchSingleListing(id, { _seller: true, _bids: true });
+    if (request !== requestGeneration || !d.open) return;
     cache.set(id, { data: env.data, at: Date.now() });
-    if (!d.open) return; // closed while loading
     d.innerHTML = renderListing(env.data, ctx);
     wireThumbs(d);
     startCountdowns();
   } catch (err: any) {
-    if (!d.open) return;
+    if (request !== requestGeneration || !d.open) return;
     d.innerHTML = frame(`
       <div class="grid min-h-60 place-items-center p-8 text-center">
         <div>
