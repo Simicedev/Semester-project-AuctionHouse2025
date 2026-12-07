@@ -150,7 +150,7 @@ export async function renderMyProfile() {
           <div class="ha-lot-grid ha-rise mt-10 grid-cols-2 lg:grid-cols-4" style="--ha-delay:160ms">
             ${stat("Credits", formatCredits(credits))}
             ${stat("Listings", String(profile?._count?.listings ?? listings.length))}
-            ${stat("Active now", String(activeListings))}
+            ${stat("Active in this list", String(activeListings))}
             ${stat("Wins", String(profile?._count?.wins ?? wins.length))}
           </div>
 
