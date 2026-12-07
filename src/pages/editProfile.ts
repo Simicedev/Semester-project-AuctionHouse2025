@@ -9,8 +9,8 @@ export async function renderEditProfile() {
   if (!isAuthenticated()) {
     const el = createHTML(`
       <section class="mx-auto max-w-7xl px-6 py-12">
-        <h1 class="text-2xl font-bold text-black mb-4">Edit Profile</h1>
-        <p class="text-gray-700">You need to <a href="/login" data-link class="text-blue-600 underline">log in</a> to edit your profile.</p>
+        <h1 class="ha-display text-4xl text-black mb-4">Edit Profile</h1>
+        <p class="text-gray-700">You need to <a href="/login" data-link class="text-[var(--ha-accent)] underline">log in</a> to edit your profile.</p>
       </section>
     `);
     if (el) outlet.replaceChildren(el);
@@ -37,22 +37,22 @@ export async function renderEditProfile() {
 
     const el = createHTML(`
       <section class="mx-auto max-w-4xl px-6 py-12">
-        <h1 class="text-3xl font-bold text-black mb-6">Edit Profile</h1>
+        <h1 class="ha-display text-5xl text-black mb-6">Edit Profile</h1>
         <form id="edit-profile-form" class="space-y-6">
           <div>
             <label for="bio" class="block text-sm font-medium text-gray-700 mb-1">Bio</label>
-            <textarea id="bio" name="bio" rows="5" class="w-full rounded-md border border-gray-300 px-3 py-2">${bio.replace(/</g, "&lt;")}</textarea>
+            <textarea id="bio" name="bio" rows="5" class="w-full rounded-none border border-gray-300 px-3 py-2">${bio.replace(/</g, "&lt;")}</textarea>
           </div>
           <div class="space-y-3">
             <span class="block text-sm font-medium text-gray-700">Avatar</span>
             <div class="grid gap-3 sm:grid-cols-2">
               <div>
                 <label for="avatarUrl" class="block text-xs text-gray-600 mb-1">Image URL</label>
-                <input id="avatarUrl" type="url" placeholder="https://..." value="${avatarUrl.replace(/"/g, '&quot;')}" class="w-full rounded-md border border-gray-300 px-3 py-2" />
+                <input id="avatarUrl" type="url" placeholder="https://..." value="${avatarUrl.replace(/"/g, '&quot;')}" class="w-full rounded-none border border-gray-300 px-3 py-2" />
               </div>
               <div>
                 <label for="avatarAlt" class="block text-xs text-gray-600 mb-1">Alt</label>
-                <input id="avatarAlt" type="text" placeholder="Avatar description" value="${avatarAlt.replace(/"/g, '&quot;')}" class="w-full rounded-md border border-gray-300 px-3 py-2" />
+                <input id="avatarAlt" type="text" placeholder="Avatar description" value="${avatarAlt.replace(/"/g, '&quot;')}" class="w-full rounded-none border border-gray-300 px-3 py-2" />
               </div>
             </div>
             <p class="text-xs text-gray-500">Public HTTPS image. URL must be ≤ 300 characters.</p>
@@ -62,11 +62,11 @@ export async function renderEditProfile() {
             <div class="grid gap-3 sm:grid-cols-2">
               <div>
                 <label for="bannerUrl" class="block text-xs text-gray-600 mb-1">Image URL</label>
-                <input id="bannerUrl" type="url" placeholder="https://..." value="${bannerUrl.replace(/"/g, '&quot;')}" class="w-full rounded-md border border-gray-300 px-3 py-2" />
+                <input id="bannerUrl" type="url" placeholder="https://..." value="${bannerUrl.replace(/"/g, '&quot;')}" class="w-full rounded-none border border-gray-300 px-3 py-2" />
               </div>
               <div>
                 <label for="bannerAlt" class="block text-xs text-gray-600 mb-1">Alt</label>
-                <input id="bannerAlt" type="text" placeholder="Banner description" value="${bannerAlt.replace(/"/g, '&quot;')}" class="w-full rounded-md border border-gray-300 px-3 py-2" />
+                <input id="bannerAlt" type="text" placeholder="Banner description" value="${bannerAlt.replace(/"/g, '&quot;')}" class="w-full rounded-none border border-gray-300 px-3 py-2" />
               </div>
             </div>
             <p class="text-xs text-gray-500">Public HTTPS image. URL must be ≤ 300 characters.</p>
@@ -75,8 +75,8 @@ export async function renderEditProfile() {
           <div id="profile-msg" class="text-sm"></div>
 
           <div class="flex gap-3">
-            <button type="submit" class="rounded-md bg-blue-600 text-white px-5 py-2 font-semibold hover:bg-blue-700">Save Changes</button>
-            <a href="/my-profile" data-link class="rounded-md border border-gray-300 text-gray-700 px-5 py-2 font-semibold hover:bg-gray-100">Cancel</a>
+            <button type="submit" class="rounded-none bg-[var(--ha-ink)] text-white px-5 py-2 font-semibold hover:bg-[#2b2b2b]">Save Changes</button>
+            <a href="/my-profile" data-link class="rounded-none border border-gray-300 text-gray-700 px-5 py-2 font-semibold hover:bg-gray-100">Cancel</a>
           </div>
         </form>
       </section>

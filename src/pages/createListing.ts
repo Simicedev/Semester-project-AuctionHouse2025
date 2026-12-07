@@ -12,8 +12,8 @@ export function renderCreateListing() {
     if (!isAuthenticated()) {
         const el = createHTML(`
       <section class="mx-auto max-w-7xl px-6 py-12">
-        <h1 class="text-2xl font-bold text-black mb-4">Create Listing</h1>
-        <p class="text-gray-700">You need to <a href="/login" data-link class="text-blue-600 underline">log in</a> to create a listing.</p>
+        <h1 class="ha-display text-4xl text-black mb-4">Create Listing</h1>
+        <p class="text-gray-700">You need to <a href="/login" data-link class="text-[var(--ha-accent)] underline">log in</a> to create a listing.</p>
       </section>
     `);
         if (el) root.replaceChildren(el);
@@ -21,24 +21,24 @@ export function renderCreateListing() {
     }
     const el = createHTML(`
       <section class="mx-auto max-w-4xl px-6 py-12">
-        <h1 class="text-3xl font-bold text-black mb-6">Create Listing</h1>
+        <h1 class="ha-display text-5xl text-black mb-6">Create Listing</h1>
         <form id="create-listing-form" class="space-y-6">
           <div>
             <label for="title" class="block text-sm font-medium text-gray-700 mb-1">Title</label>
             <input id="title" name="title" type="text" required
-                   class="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600" />
+                   class="w-full rounded-none border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--ha-ink)]" />
           </div>
 
           <div>
             <label for="description" class="block text-sm font-medium text-gray-700 mb-1">Description</label>
             <textarea id="description" name="description" rows="5"
-                      class="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"></textarea>
+                      class="w-full rounded-none border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--ha-ink)]"></textarea>
           </div>
 
           <div>
             <label for="tags" class="block text-sm font-medium text-gray-700 mb-1">Tags (comma-separated)</label>
             <input id="tags" name="tags" type="text" placeholder="art, vintage, electronics"
-                   class="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600" />
+                   class="w-full rounded-none border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--ha-ink)]" />
           </div>
 
           <div class="space-y-3">
@@ -47,22 +47,22 @@ export function renderCreateListing() {
               <div>
                 <label for="mediaUrl1" class="block text-xs text-gray-600 mb-1">Image URL 1</label>
                 <input id="mediaUrl1" type="url" placeholder="https://..."
-                       class="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600" />
+                       class="w-full rounded-none border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--ha-ink)]" />
               </div>
               <div>
                 <label for="mediaAlt1" class="block text-xs text-gray-600 mb-1">Alt 1</label>
                 <input id="mediaAlt1" type="text" placeholder="Main image description"
-                       class="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600" />
+                       class="w-full rounded-none border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--ha-ink)]" />
               </div>
               <div>
                 <label for="mediaUrl2" class="block text-xs text-gray-600 mb-1">Image URL 2</label>
                 <input id="mediaUrl2" type="url" placeholder="https://..."
-                       class="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600" />
+                       class="w-full rounded-none border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--ha-ink)]" />
               </div>
               <div>
                 <label for="mediaAlt2" class="block text-xs text-gray-600 mb-1">Alt 2</label>
                 <input id="mediaAlt2" type="text" placeholder="Second image description"
-                       class="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600" />
+                       class="w-full rounded-none border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--ha-ink)]" />
               </div>
             </div>
             <p class="text-xs text-gray-500">You can leave media fields empty if you don’t have images yet.</p>
@@ -71,15 +71,15 @@ export function renderCreateListing() {
           <div>
             <label for="endsAt" class="block text-sm font-medium text-gray-700 mb-1">Ends At</label>
                  <input id="endsAt" name="endsAt" type="datetime-local" required
-                   class="dt-input hover:cursor-pointer w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600" />
+                   class="dt-input hover:cursor-pointer w-full rounded-none border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--ha-ink)]" />
             <p class="text-xs text-gray-500 mt-1">Choose a future date and time.</p>
           </div>
 
           <div id="create-msg" class="text-sm"></div>
 
           <div class="flex gap-3">
-            <button type="submit" class="rounded-md bg-blue-600 text-white px-5 py-2 font-semibold hover:bg-blue-700">Create Listing</button>
-            <a href="/listings" data-link class="rounded-md border border-gray-300 text-gray-700 px-5 py-2 font-semibold hover:bg-gray-100">Cancel</a>
+            <button type="submit" class="rounded-none bg-[var(--ha-ink)] text-white px-5 py-2 font-semibold hover:bg-[#2b2b2b]">Create Listing</button>
+            <a href="/listings" data-link class="rounded-none border border-gray-300 text-gray-700 px-5 py-2 font-semibold hover:bg-gray-100">Cancel</a>
           </div>
         </form>
       </section>
